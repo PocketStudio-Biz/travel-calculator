@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex"><meta name="description" content="Travel fee estimate for a mobile appointment by ZIP code.">
+<title>Travel fee estimate</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{margin:0;background:#f5f3ee;color:#2b2b2b;font-family:system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:16px}
+label{display:block;font-weight:600;margin-top:12px}
+input[type=email],input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:2px solid #2b2b2b;border-radius:8px;background:#fbfaf7;color:#2b2b2b;font-size:16px}
+button{margin-top:14px;padding:10px 16px;border:0;border-radius:8px;background:#2b2b2b;color:#f5f3ee;font-size:16px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+.fee{font-size:2rem;font-weight:700;margin:8px 0}
+.err{color:#9b1c1c}
+.hp{position:absolute;left:-9999px}
+.note{font-size:.9rem}
+</style>
+</head>
+<body>
+<main id="main">
+<h1 id="biz" style="font-size:1.25rem">Travel fee estimate</h1>
+<p id="bad" class="err" hidden>This widget is missing its settings.</p>
+<form id="f" method="POST" novalidate>
+  <label for="email">Your email</label>
+  <input type="email" id="email" name="email" required autocomplete="email">
+  <label for="zip">Your ZIP code</label>
+  <input type="text" id="zip" name="zip" required inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" placeholder="e.g. 90210">
+  <p class="note" id="consent">We will email this estimate to you and send a copy with your email and ZIP to <span id="biz2">the business</span> so they can match it to your booking.</p>
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input type="hidden" name="_subject" id="h_subject">
+  <input type="hidden" name="_autoresponse" id="h_autoresponse">
+  <input type="hidden" name="_template" id="h_template" value="table">
+  <input type="hidden" name="_next" id="h_next">
+  <input type="hidden" name="_captcha" id="h_captcha" value="true">
+  <input type="hidden" name="quote_id" id="quote_id">
+  <input type="hidden" name="fee_usd" id="fee_usd">
+  <input type="hidden" name="miles" id="miles">
+  <input type="hidden" name="verify_url" id="verify_url">
+  <input type="hidden" name="quote_text" id="quote_text">
+  <input type="hidden" name="quote_json" id="quote_json">
+  <button type="submit" id="go">Get my estimate</button>
+  <div id="res" aria-live="polite"></div>
+  <button type="button" id="send" hidden>Email copies to me and the business</button>
+  <pre id="dry" hidden style="white-space:pre-wrap;font-size:.8rem"></pre>
+</form>
+</main>
+<p class="note">Estimate only, based on ZIP distance. Final fee is confirmed when you book.</p>
+<script src="calc.js"></script>
+<script>
+const $=id=>document.getElementById(id);let cfg=null;try{cfg=TF.dec(location.hash.slice(1));if(!cfg.base||!cfg.to)throw 0}catch(e){cfg=null;$("bad").hidden=false;$("f").hidden=true}
+const params=new URLSearchParams(location.search);
+if(cfg){$("biz").textContent=cfg.name+" travel fee";$("biz2").textContent=cfg.name;$("f").action="https://formsubmit.co/"+encodeURIComponent(cfg.to);
+ if(params.get("sent")==="1"){$("res").innerHTML="<p><strong>Sent.</strong> Check your inbox for your copy.</p>"}}
+let ready=false;const calc=async()=>{ready=false;$("send").hidden=true;const em=$("email").value.trim(),z=$("zip").value.trim(),r=$("res");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){r.innerHTML="<p class=err>Enter a valid email.</p>";$("email").setAttribute("aria-invalid","true");$("email").focus();return}$("email").removeAttribute("aria-invalid");
+ if(!/^\d{5}$/.test(z)){r.innerHTML="<p class=err>Enter a 5-digit ZIP code.</p>";$("zip").setAttribute("aria-invalid","true");$("zip").focus();return}$("zip").removeAttribute("aria-invalid");
+ r.textContent="Checking…";await TF.load();const q=TF.quote(cfg,z);
+ if(q.error){r.innerHTML="<p class=err>We could not find that ZIP. Contact "+cfg.name.replace(/[<>&]/g,"")+" for a quote.</p>";return}
+ if(q.outOfRange){r.innerHTML="<p>About "+q.miles.toFixed(1)+" miles away. That is outside the usual travel area, so contact the business.</p>";return}
+ const id=TF.qid(),at=new Date().toISOString();const pub={...cfg};delete pub.to;delete pub.email;delete pub.sms;
+ const verify=new URL("quote.html",location.href).href+"?zip="+z+"&qid="+id+"#"+TF.enc(pub);
+ const rec=TF.record(cfg,{id,email:em,zip:z,miles:q.miles,fee:q.fee,verify,at}),txt=TF.plain(rec),json=JSON.stringify(rec,null,2);
+ const set=(k,v)=>{$(k).value=v};set("h_subject","Travel fee quote "+id+" - ZIP "+z+" - $"+rec.fee_usd);set("quote_id",id);set("fee_usd",String(rec.fee_usd));set("miles",String(rec.miles));set("verify_url",verify);set("quote_text",txt);set("quote_json",json);
+ set("h_autoresponse","Your travel fee estimate from "+cfg.name+"\n\n"+txt+"\n\nKeep this email. "+cfg.name+" received the same quote ID. This is an estimate; the final fee is confirmed when you book.");
+ set("h_next",location.href.split("#")[0].split("?")[0]+"?sent=1#"+location.hash.slice(1));
+ r.innerHTML="<p>About "+rec.miles+" miles away</p><p class=fee>$"+rec.fee_usd+"</p><p>Estimated travel fee. Quote ID "+id+". Change your ZIP and press Get my estimate again to recalculate, or email copies below.</p>";ready=true;$("send").hidden=false;$("send").focus()};
+
+$("f").onsubmit=e=>{e.preventDefault();calc()};
+["email","zip"].forEach(k=>$(k).addEventListener("input",()=>{ready=false;$("send").hidden=true}));
+$("send").onclick=()=>{if(!ready)return;
+ if(params.get("dry")==="1"||window.TF_DRY){const fd=new FormData($("f"));$("dry").textContent=JSON.stringify(Object.fromEntries(fd),null,2);$("dry").hidden=false;window.TF_LAST=Object.fromEntries(fd);$("res").insertAdjacentHTML("beforeend","<p>Dry run: nothing sent.</p>");return}
+ $("send").disabled=true;$("res").insertAdjacentHTML("beforeend","<p>Sending copies…</p>");$("f").submit()};
+</script>
+</body>
+</html>

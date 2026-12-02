@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$99 Booking page + travel fee setup</title><meta name="theme-color" content="#050505"><meta name="description" content="A simple booking page for mobile stylists and barbers with services, hours and travel fee built in. $99 one-time setup."><link rel="canonical" href="https://pocketstudio-biz.github.io/travel-calculator/setup.html"><meta property="og:url" content="https://pocketstudio-biz.github.io/travel-calculator/setup.html"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://pocketstudio-biz.github.io/travel-calculator/og-image.jpg"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a17' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="st-nav" aria-label="Main"><div class="in"><a class="st-logo st-label" href="index.html" aria-label="Travel Fee Calculator home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"></path></svg><span>Travel Fee Calculator</span></a></div></nav>
+<header class="top"><div class="in"><p class="eyebrow st-label">Mobile pros · travel fees</p><h1>Booking page + travel fee setup</h1><p class="sub">For mobile stylists, barbers, nail techs &amp; massage therapists.</p></div></header>
+<main id="main" tabindex="-1"><section class="card"><p class="price">$99 <span>one-time</span></p>
+<p>I build you a simple booking page where clients pick a service, see your hours, and see their travel fee before they book.</p>
+<h2>What's included</h2><ul class="check">
+<li>Custom booking page with your services, prices and lengths</li><li>Your working hours and days</li>
+<li>Travel fee built in (per mile or distance zones, your rules)</li><li>Optional pronouns field for clients</li>
+<li>Quiet appointment option (low talk, low noise) for clients who want it</li><li>Calendar file (.ics) clients can add to their phone</li></ul>
+<h2>Live example</h2><p>See a working demo booking page: <a href="https://pocketstudio-demo.surge.sh" rel="noopener">open the demo booking page</a>. Its example travel rule is $25 flat + $2/mile, rounded to the nearest dollar.</p>
+<h2>How to start</h2>
+<p>Email <a href="mailto:toft+travel@mail.grokbot.com?subject=%2499%20booking%20page%20setup">toft+travel@mail.grokbot.com</a> with your base ZIP and service list. You get a draft booking page to approve before you pay anything — the $99 is invoiced after you approve the draft. Card checkout is coming soon; for now invoicing is by email.</p>
+<a class="btn" href="mailto:toft+travel@mail.grokbot.com?subject=%2499%20booking%20page%20setup">Get in touch</a></section>
+<section class="card"><h2>Ask a question</h2>
+<form id="qform" novalidate>
+<label for="cn">Your name</label><input id="cn" name="name" autocomplete="name" required>
+<label for="ce">Email or phone</label><input id="ce" name="reply_to" autocomplete="email" inputmode="email" required>
+<label for="cb">What do you do and where?</label><textarea id="cb" name="message" rows="3" required></textarea>
+<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this field empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+<button type="submit" id="qsend">Send</button><p id="cmsg" role="status"></p></form>
+<script>
+const qf=document.getElementById('qform'),qmsg=document.getElementById('cmsg'),qbtn=document.getElementById('qsend');
+qf.addEventListener('submit',async e=>{e.preventDefault();qmsg.textContent='';
+ const n=document.getElementById('cn').value.trim(),r=document.getElementById('ce').value.trim(),m=document.getElementById('cb').value.trim();
+ if(!n||!r||!m){qmsg.textContent='Fill in all three fields so I can answer you.';return}
+ qbtn.disabled=true;qmsg.textContent='Sending…';
+ try{const res=await fetch('https://formsubmit.co/ajax/toft%2Btravel@mail.grokbot.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:n,reply_to:r,message:m,_subject:'Travel setup question from '+n,_template:'table'})});
+ const d=await res.json().catch(()=>({}));
+ qmsg.textContent=(d.success===true||d.success==='true')?'Sent — I\u2019ll get back to you shortly.':(d.message||'Sent — I\u2019ll get back to you shortly.');
+ if((d.success===true||d.success==='true'))qf.reset();
+ }catch(err){qmsg.textContent='That didn\u2019t send. Email me directly: toft+travel@mail.grokbot.com'}
+ qbtn.disabled=false;});
+</script></section>
+<p><a href="index.html">← Back to the calculator</a></p></main>
+<footer>Travel Fee Calculator for mobile beauty pros.</footer></body></html>

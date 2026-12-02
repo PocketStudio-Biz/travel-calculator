@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Fee Calculator for Mobile Beauty Pros</title><meta name="theme-color" content="#050505"><meta name="description" content="Free travel-fee calculator link for mobile stylists, barbers, nail techs and massage therapists. Set your own flat fee, per-mile rate and range.">
+<link rel="canonical" href="https://pocketstudio-biz.github.io/travel-calculator/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a17' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12'/%3E%3C/svg%3E">
+<meta property="og:title" content="Travel Fee Calculator for Mobile Beauty Pros"><meta property="og:description" content="Set your travel rules once, share a link, and clients see their travel fee by ZIP. Flat $25 + per-mile from mile one. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://pocketstudio-biz.github.io/travel-calculator/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://pocketstudio-biz.github.io/travel-calculator/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="st-nav" aria-label="Main"><div class="in"><a class="st-logo st-label" href="index.html" aria-label="Travel Fee Calculator home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"></path></svg><span>Travel Fee Calculator</span></a></div></nav>
+<header class="top"><div class="in"><p class="eyebrow st-label">Mobile pros · travel fees</p><h1>Travel Fee Calculator</h1><p class="sub">For mobile stylists, barbers, nail techs &amp; massage therapists. No sign-up, no account.</p></div></header>
+<main id="main" tabindex="-1"><section class="card" aria-labelledby="hiw"><h2 id="hiw">How it works</h2><ol>
+<li><strong>Set up once.</strong> Enter your base ZIP and how you charge for travel.</li>
+<li><strong>Share your link</strong> in your bio, texts, or booking page.</li>
+<li><strong>Clients see their fee</strong> and copy or share the quote to you, or text or email it if you add those.</li></ol></section>
+<section class="card" id="demo" aria-labelledby="demoH"><h2 id="demoH">Live example</h2>
+<p>Example travel rule: <strong>$25 flat + $2 per mile from mile one</strong>, straight-line miles, rounded to the nearest dollar, up to 45 miles.</p>
+<label for="dz">Your ZIP code</label><input id="dz" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" placeholder="e.g. 90210">
+<div id="dres" aria-live="polite"></div>
+<p class="est">Travel cost is separate from your service price. Demo measures from a ZIP center, so it can differ by about a dollar from the fee confirmed at booking.</p></section>
+<div class="two"><form id="f" class="card" novalidate aria-describedby="intro">
+<p id="intro" class="hint">Set your rules once. Get a link clients can use to check their travel fee by ZIP code.</p>
+<label for="name">Business name</label><input id="name" required value="" placeholder="e.g. Shear Joy Mobile">
+<label for="base">Your base ZIP code (US)</label><input id="base" inputmode="numeric" pattern="\d{5}" maxlength="5" required placeholder="e.g. 90210">
+<label class="radio"><input type="checkbox" id="waive"> Waive travel fee (clients see "Travel: Free" inside your max distance)</label>
+<fieldset><legend>How do you charge?</legend>
+<label class="radio"><input type="radio" name="mode" value="mile" checked> Flat fee + price per mile</label>
+<label class="radio"><input type="radio" name="mode" value="zones"> Distance zones (flat fee per zone)</label></fieldset>
+<div id="mileBox"><div class="row"><div><label for="flat">Flat travel fee ($)</label><input id="flat" type="number" min="0" step="0.01" value="25"></div>
+<div><label for="free">Free within X miles (included in flat fee; use $0 flat for fully free)</label><input id="free" type="number" min="0" step="0.5" value="0" aria-describedby="rateHint"></div>
+<div><label for="rate">$ per mile after included miles</label><input id="rate" type="number" min="0" step="0.05" value="2" aria-describedby="rateHint"></div></div>
+<p class="hint" id="rateHint" aria-live="polite"></p>
+<label for="max">Max distance you travel (miles, required)</label><input id="max" type="number" min="1" step="1" value="25" required></div>
+<div id="zoneBox" hidden><p class="hint">Each zone covers up to its "up to" miles. Beyond the last zone = outside your area.</p><div id="zones"></div>
+<button type="button" class="sec" id="addZone">+ Add zone</button></div>
+<div class="row"><div><label for="min">Minimum fee (optional)</label><input id="min" type="number" min="0" step="1" placeholder="e.g. 30 (optional)"></div>
+<div><label for="road">Road factor</label><input id="road" type="number" min="1" max="2" step="0.05" value="1" aria-describedby="roadHint"><p class="hint" id="roadHint">1 = straight-line miles. 1.2 ≈ typical driving miles.</p></div></div>
+<fieldset><legend>Round the fee</legend><label class="radio"><input type="radio" name="round" value="cents"> Exact cents (e.g. $29.09)</label><label class="radio"><input type="radio" name="round" value="dollar" checked> Whole dollar (e.g. $29)</label></fieldset>
+<fieldset><legend>Where clients send their quote (optional)</legend><p class="hint" id="privHint">Optional. Leave blank to keep it private.</p>
+<label for="sms">Text number</label><input id="sms" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="privHint" placeholder="e.g. 555-555-0123">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" aria-describedby="privHint" placeholder="e.g. you@example.com"></fieldset>
+<label for="contact">Booking or social link (optional)</label><input id="contact" type="url" aria-describedby="contactHint" placeholder="e.g. https://instagram.com/yourname"><p class="hint" id="contactHint">Your booking page, Instagram, Booksy, etc.</p>
+<button type="submit">Make my client link</button><p id="ferr" class="err" role="alert"></p></form>
+<section class="card" id="out" aria-live="polite" hidden><h2 id="outH" tabindex="-1">Your client link</h2>
+<label for="link">Share this link</label><input id="link" readonly><button type="button" id="copyLink">Copy link</button> <a class="btn sec" id="openLink" target="_blank" rel="noopener">Open it<span class="vh"> (opens in a new tab)</span></a>
+<label for="embed">Embed on your website</label><textarea id="embed" class="code" rows="4" readonly></textarea><button type="button" id="copyEmbed">Copy embed code</button><h3 id="eqH">Emailed quotes widget (optional)</h3><p class="hint" id="eqHint">Clients enter their email and ZIP on your site. They get a copy by email and you get a separate email with their email, ZIP, fee, a quote ID and a machine-readable JSON block. The first time a quote is sent, FormSubmit emails you once to confirm. After confirming you can paste the random alias it gives you instead of your email to keep it hidden.</p><label for="eqTo">Email (or FormSubmit alias) that receives quotes</label><input id="eqTo" type="text" autocomplete="email" aria-describedby="eqHint" placeholder="you@example.com"><button type="button" id="mkEq">Make emailed-quote embed code</button><p id="eqErr" class="err" role="alert"></p><label for="eqCode">Emailed-quote embed code</label><textarea id="eqCode" class="code" rows="4" readonly></textarea><button type="button" id="copyEq">Copy emailed-quote code</button>
+<h2>Try it</h2><label for="tz">Client ZIP</label><input id="tz" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="off" placeholder="e.g. 90210"><p id="tres" aria-live="polite"></p>
+<p class="est">Fees are <strong>estimates</strong>: straight-line distance between ZIP code centers × your road factor. Not exact driving distance.</p></section></div>
+<div class="cta"><strong>Want this on a full booking page? $99 setup.</strong> Services, hours, travel fee and a calendar file for clients. <a href="setup.html">$99 one-time setup →</a></div></main>
+<footer>Travel Fee Calculator. ZIP locations: U.S. Census Bureau 2023 ZCTA Gazetteer. Everything runs in your browser; nothing is stored on a server.</footer>
+<script src="calc.js"></script><script>
+const $=id=>document.getElementById(id);let zones=[{to:5,fee:10},{to:10,fee:20},{to:15,fee:30}];
+function drawZones(){$('zones').innerHTML=zones.map((z,i)=>`<div class="zone"><div><label for="zt${i}">Up to (mi)</label><input id="zt${i}" type="number" min="0" step="0.5" value="${z.to}" data-i="${i}" data-k="to"></div><div><label for="zf${i}">Fee ($)</label><input id="zf${i}" type="number" min="0" step="1" value="${z.fee}" data-i="${i}" data-k="fee"></div><button type="button" class="sec" aria-label="Remove zone ${i+1}" data-del="${i}">✕</button></div>`).join('')}
+$('zones').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)zones[t.dataset.i][t.dataset.k]=parseFloat(t.value)||0});
+$('zones').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){zones.splice(+d,1);drawZones()}});
+$('addZone').onclick=()=>{const l=zones[zones.length-1]||{to:0,fee:0};zones.push({to:l.to+5,fee:l.fee+10});drawZones()};
+document.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>{const z=document.querySelector('[name=mode]:checked').value==='zones';$('zoneBox').hidden=!z;$('mileBox').hidden=z});
+drawZones();let cfg;
+const money=v=>'$'+(Math.round(v*100)/100).toFixed(Number.isInteger(v)?0:2);
+function rateHint(){const f=parseFloat($('flat').value)||0,r=parseFloat($('rate').value)||0,i=parseFloat($('free').value)||0;$('rateHint').textContent=`Clients pay ${money(f)} flat + ${money(r)}/mi `+(i>0?`after the first ${i} mi.`:'from mile one.')+` Example: 10 mi = ${money(f+Math.max(0,10-i)*r)}.`}
+['flat','rate','free'].forEach(id=>$(id).addEventListener('input',rateHint));rateHint();const n=v=>parseFloat(v)||0;
+const fail=(id,msg)=>{const el=$(id);if(el){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','ferr');el.focus()}$('ferr').textContent=msg};
+$('f').onsubmit=async e=>{e.preventDefault();$('ferr').textContent='';document.querySelectorAll('[aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');if(x.getAttribute('aria-describedby')==='ferr')x.removeAttribute('aria-describedby')});await TF.load();const base=$('base').value.trim();
+ if(!$('name').value.trim())return fail('name','Add your business name.');
+ const sms=$('sms').value.replace(/[^\d+]/g,''),email=$('email').value.trim();
+ if(!TF.zips[base])return fail('base','That base ZIP isn\u2019t in our US ZIP list. Check it and try again.');
+ const mode=document.querySelector('[name=mode]:checked').value;
+ cfg={v:1,name:$('name').value.trim(),base,mode,road:n($('road').value)||1,waive:$('waive').checked,round:document.querySelector('[name=round]:checked').value,min:n($('min').value)||0,contact:$('contact').value.trim(),sms:sms.replace(/\D/g,'').length>=10?sms:'',email:/@/.test(email)?email:''};
+ if(mode==='zones'){const zs=zones.filter(z=>z.to>0);if(!zs.length)return fail('addZone','Add at least one zone.');cfg.zones=zs}else{cfg.flat=n($('flat').value);cfg.free=n($('free').value);cfg.rate=n($('rate').value);cfg.max=n($('max').value);if(!(cfg.max>0))return fail('max','Set the max distance you travel.')}
+ const url=new URL('quote.html',location.href).href+'#'+TF.enc(cfg);$('link').value=url;$('openLink').href=url;
+ $('embed').value=`<iframe src="${url}" title="${cfg.name.replace(/"/g,'&quot;')} travel fee calculator" width="100%" height="520" style="border:0;max-width:480px"></iframe>`;
+ $('out').hidden=false;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;$('out').scrollIntoView({behavior:rm?'auto':'smooth'});$('outH').focus({preventScroll:true});};
+$('tz').oninput=()=>{const z=$('tz').value.trim();if(!/^\d{5}$/.test(z)){$('tres').textContent='';return}const q=TF.quote(cfg,z);
+ $('tres').innerHTML=q.error?'<span class="err">ZIP not found.</span>':q.outOfRange?`About ${q.miles.toFixed(1)} mi — outside your travel area.`:`About ${q.miles.toFixed(1)} mi → <strong>${q.fee===0?'Travel: Free</strong>':TF.money(q.fee,cfg.round)+'</strong> estimated travel fee'}`};
+const PS={v:1,name:'Live example',base:'90210',mode:'mile',flat:25,rate:2,free:0,max:45,road:1,round:'dollar',min:0};
+$('dz').oninput=async()=>{const z=$('dz').value.trim();if(!/^\d{5}$/.test(z)){$('dres').textContent='';return}await TF.load();const q=TF.quote(PS,z);
+ $('dres').innerHTML=q.error?'<p class="err">ZIP not found.</p>':q.outOfRange?`<p>About ${q.miles.toFixed(1)} mi, outside this barber's 45-mile area.</p>`:`<p>About ${q.miles.toFixed(1)} mi</p><p>Travel cost: <strong>${TF.money(q.fee,'dollar')}</strong> ($25 + ${q.miles.toFixed(2)} mi × $2)</p><p>Service price: shown separately when you book</p>`};
+const cp=(id,b)=>{navigator.clipboard?.writeText($(id).value);$(id).select();b.textContent='Copied!';setTimeout(()=>b.textContent=b.id==='copyLink'?'Copy link':'Copy embed code',1500)};
+$('copyLink').onclick=e=>cp('link',e.target);$('copyEmbed').onclick=e=>cp('embed',e.target);
+$("mkEq").onclick=()=>{const t=$("eqTo").value.trim();$("eqErr").textContent="";if(!cfg){$("eqErr").textContent="Make your client link first.";return}if(!/^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(t)&&!/^[a-f0-9]{16,64}$/i.test(t)){$("eqErr").textContent="Enter a valid email or FormSubmit alias.";$("eqTo").focus();return}const c={...cfg,to:t};const u=new URL("embed.html",location.href).href+"#"+TF.enc(c);$("eqCode").value=`<iframe src="${u}" title="${cfg.name.replace(/"/g,"&quot;")} travel fee estimate" width="100%" height="600" style="border:0;max-width:480px"></iframe>`};
+$("copyEq").onclick=()=>{navigator.clipboard?.writeText($("eqCode").value);$("eqCode").select();$("copyEq").textContent="Copied!";setTimeout(()=>$("copyEq").textContent="Copy emailed-quote code",1500)};
+</script></body></html>

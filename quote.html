@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel fee estimate</title><meta name="theme-color" content="#050505"><meta name="description" content="Check the travel fee for a mobile appointment by ZIP code."><meta name="robots" content="noindex"><meta property="og:url" content="https://pocketstudio-biz.github.io/travel-calculator/quote.html"><meta property="og:image" content="https://pocketstudio-biz.github.io/travel-calculator/og-image.jpg"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a17' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="st-nav" aria-label="Travel fee quote"><div class="in"><span class="st-logo st-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"></path></svg><span>Travel Fee Quote</span></span></div></nav>
+<header class="top"><div class="in"><p class="eyebrow st-label">Travel fee estimate</p><h1 id="biz">Travel fee estimate</h1><p class="sub" id="rules"></p></div></header>
+<main id="main" tabindex="-1"><div id="bad" class="card err" hidden>This calculator link is missing its settings. Ask the business for a new link.</div>
+<form id="f" class="card" novalidate><label for="zip">Your ZIP code</label><input id="zip" aria-describedby="res" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" placeholder="e.g. 90210">
+<button type="submit">Check my travel fee</button>
+<div id="res" aria-live="polite"></div>
+<div id="send" hidden><label for="cname">Your name (optional)</label><input id="cname" autocomplete="name">
+<label for="cwhen">Preferred day/time (optional)</label><input id="cwhen" placeholder="e.g. Sat afternoon">
+<div id="sendBtns"></div><div class="share"><button type="button" id="copyQ">Copy quote</button> <button type="button" id="shareQ" class="sec">Share quote</button><p id="shareMsg" aria-live="polite"></p></div><p class="est">This is an estimate. Confirm the final fee with your pro.</p></div>
+<p class="est">This is an <strong>estimate</strong> based on straight-line distance between ZIP code centers × a road factor, not exact driving distance. Your final fee is confirmed when you book.</p></form>
+<p id="book"></p>
+<div class="cta"><strong>Want this on a full booking page? $99 setup.</strong> <a href="setup.html">See what you get →</a></div></main>
+<footer>Free travel fee calculator. <a href="index.html">Make your own link</a>. ZIP data: U.S. Census 2023 ZCTA Gazetteer.</footer>
+<script src="calc.js"></script><script>
+addEventListener("hashchange",()=>location.reload());
+const $=id=>document.getElementById(id);let cfg;
+try{cfg=TF.dec(location.hash.slice(1));if(!cfg.base)throw 0}catch(e){cfg=null;$('bad').hidden=false;$('f').hidden=true}
+if(cfg){document.title=cfg.name+' — travel fee estimate';$('biz').textContent=cfg.name;
+ const m=v=>TF.money(+v);
+ const whole=v=>'$'+Math.round(v);
+ const rateTxt=Number.isInteger(cfg.rate)?'$'+Math.round(cfg.rate):'$'+(Math.round(cfg.rate*100)/100).toFixed(2);
+ $('rules').textContent=cfg.mode==='zones'?cfg.zones.slice().sort((a,b)=>a.to-b.to).map((z,i,a)=>`${i?a[i-1].to:0}–${z.to} mi: ${m(z.fee)}`).join(' · '):`${whole(cfg.flat||0)} flat + ${rateTxt}/mi `+(cfg.free>0?`after ${cfg.free} mi`:'from mile one')+(cfg.max?` · up to ${cfg.max} mi`:'');
+ if(cfg.min)$('rules').textContent+=` · minimum ${whole(cfg.min)}`;
+ if(cfg.contact){const a=document.createElement('a');a.className='btn';a.textContent='Message or book with '+cfg.name;a.href=/^https?:\/\//.test(cfg.contact)?cfg.contact:'https://'+cfg.contact.replace(/^\/+/,'');a.classList.add('sec');a.rel='noopener';$('book').appendChild(a)}}
+$('f').onsubmit=async e=>{e.preventDefault();const z=$('zip').value.trim();const r=$('res');
+ if(!/^\d{5}$/.test(z)){r.innerHTML='<p class="err">Enter a 5-digit ZIP code.</p>';$('zip').setAttribute('aria-invalid','true');$('zip').focus();return}$('zip').removeAttribute('aria-invalid');
+ r.textContent='Checking…';$('send').hidden=true;await TF.load();const q=TF.quote(cfg,z);
+ if(q.error==='zip')r.innerHTML='<p class="err">We couldn\u2019t find that ZIP. Contact the business for a quote.</p>';
+ else if(q.error)r.innerHTML='<p class="err">This link has a bad base ZIP.</p>';
+ else if(q.outOfRange)r.innerHTML=`<p>About <strong>${q.miles.toFixed(1)} miles</strong> away — that\u2019s outside the usual travel area. Contact the business to ask.</p>`;
+ else{r.innerHTML=`<p>About ${q.miles.toFixed(1)} miles away${q.zoneLabel?' ('+q.zoneLabel+')':''}</p><p class="result" data-fee="${q.fee}">${q.fee===0?'Travel: Free':TF.money(q.fee,cfg.round)}</p><p>${q.fee===0?'no travel charge':'estimated travel fee'}</p>`;last={zip:z,miles:q.miles,fee:q.fee};drawSend();$('send').hidden=false}};
+let last;function drawSend(){if(!last)return;const d={...last,name:$('cname').value.trim(),when:$('cwhen').value.trim()},body=TF.msg(cfg,d),b=$('sendBtns');b.innerHTML='';
+ const add=(t,h,id)=>{const a=document.createElement('a');a.className='btn send';a.id=id;a.textContent=t;a.href=h;b.appendChild(a)};
+ if(cfg.sms)add('Text this quote to '+cfg.name,TF.smsUrl(cfg.sms,body,TF.isIOS()),'sendSms');
+ if(cfg.email)add((cfg.sms?'Email':'Send')+' this quote to '+cfg.name,TF.mailUrl(cfg.email,'Travel fee quote – ZIP '+d.zip,body),'sendMail')}
+const qtext=()=>'Travel fee quote for ZIP '+last.zip+': '+(last.fee===0?'Free':TF.money(last.fee,'dollar'))+' (estimate). '+location.href;
+async function copyQ(){const t=qtext(),s=$('shareMsg');try{await navigator.clipboard.writeText(t);s.textContent='Copied! Paste it into your chat with '+cfg.name+'.'}catch(e){s.textContent='Copy failed. Select and copy: '+t}}
+$('copyQ').onclick=copyQ;
+$('shareQ').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Travel fee quote',text:qtext()});$('shareMsg').textContent='Shared.'}catch(e){}}else copyQ()};
+$('cname').oninput=$('cwhen').oninput=drawSend;
+{const p=new URLSearchParams(location.search),z=p.get("zip");if(cfg&&z&&/^\d{5}$/.test(z)){$("zip").value=z;if(p.get("qid"))$("rules").textContent+=" · Verifying quote "+p.get("qid").replace(/[^A-Z0-9-]/gi,"").slice(0,40);$("f").requestSubmit()}}
+</script></body></html>
